@@ -1,8 +1,12 @@
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
+
+load_dotenv()
+
 
 from app.candidate_profile import CANDIDATE_PROFILE
 from app.knowledge.project_index import ProjectIndex
-from app.llm.ollama import OllamaProvider
+from app.llm.groq import GroqProvider
 from app.models import (
     GenerateAnswerRequest,
     GenerateAnswerResponse,
@@ -13,7 +17,7 @@ from app.prompt_builder import build_application_prompt
 app = FastAPI(title="Job Application Copilot API")
 
 
-llm = OllamaProvider(model="qwen3:8b")
+llm = GroqProvider()
 
 
 project_index = ProjectIndex()

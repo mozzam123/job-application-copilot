@@ -124,7 +124,15 @@ class ProjectIndex:
         if self.index is None:
             self.load()
 
-        query_embedding = self.embed(query).reshape(1, -1)
+        try:
+
+            query_embedding = self.embed(query).reshape(1, -1)
+
+        except httpx.HTTPError:
+
+            print("\nOllama is not running; skipping project retrieval.\n")
+
+            return []
 
         scores, indexes = self.index.search(
             query_embedding,
