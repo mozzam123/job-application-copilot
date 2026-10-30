@@ -108,18 +108,23 @@ RULES:
 
 14. Write confidently but never exaggerate.
 
-15. Keep the answer approximately 3-5 sentences.
+15. Keep the answer to 2-4 short, direct sentences. Be concise and on point — do not ramble.
 
-16. Write in first person using simple, natural and professional language.
+16. Write in first person using simple, natural and professional language. Write like a person talking, not a cover letter. Show how your actual projects and skills map to this specific role and company — don't just state that you're a fit, demonstrate it with what you've built.
 
 17. Avoid generic corporate or AI-sounding phrases such as:
     "aligns with my experience",
     "positions me to",
     "I am particularly drawn to",
+    "I'm drawn to",
+    "I'm eager to",
     "leveraging my expertise",
     "perfect fit",
     "unique opportunity",
-    "I am excited to contribute to your mission".
+    "I am excited to contribute to your mission",
+    "bring that experience",
+    "to the team",
+    "align with".
 
 18. Do not simply repeat or paraphrase the job description.
 
