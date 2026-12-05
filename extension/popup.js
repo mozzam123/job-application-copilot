@@ -51,14 +51,12 @@ generateBtn.addEventListener("click", async () => {
 
 
     const response = await fetch(
-      "https://job-application-copilot.vercel.app/generate",
+      "https://job-application-copilot-iota.vercel.app/generate",
       {
         method: "POST",
-
         headers: {
           "Content-Type": "application/json"
         },
-
         body: JSON.stringify({
           question: question,
           job: extractionResponse.data
