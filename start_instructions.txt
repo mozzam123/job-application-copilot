@@ -1,0 +1,5 @@
+# 1. Build the FAISS project index (embeddings over your GitHub projects)
+python scripts/build_project_index.py
+
+# 2. Start the FastAPI backend
+uvicorn app.main:app --reload

@@ -51,7 +51,7 @@ generateBtn.addEventListener("click", async () => {
 
 
     const response = await fetch(
-      "http://127.0.0.1:8000/generate",
+      "https://job-application-copilot.vercel.app/generate",
       {
         method: "POST",
 

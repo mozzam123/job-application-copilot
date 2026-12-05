@@ -7,7 +7,7 @@
     "activeTab"
   ],
   "host_permissions": [
-    "http://127.0.0.1:8000/*"
+    "https://job-application-copilot-iota.vercel.app/*"
   ],
   "action": {
     "default_popup": "popup.html"
