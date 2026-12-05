@@ -123,6 +123,7 @@ GitHub projects are treated as **hands-on project experience**, not professional
 
 - Groq — answer generation (default model: `openai/gpt-oss-20b`)
 - Ollama — local embeddings (`nomic-embed-text`); local generation still supported
+- Google Gemini — cloud embeddings (free tier; set `EMBEDDING_PROVIDER=gemini`)
 - Retrieval-Augmented Generation (RAG)
 
 ### Vector Search
@@ -208,7 +209,7 @@ pip install -r requirements.txt
 
 ### 4. Install Ollama Models
 
-Ollama is still required for local embeddings (`nomic-embed-text`, used by the project index).
+Ollama is still required for local embeddings (`nomic-embed-text`, used by the project index), which is the default.
 
 ```bash
 ollama pull nomic-embed-text
@@ -220,7 +221,11 @@ Verify:
 ollama list
 ```
 
+To use cloud embeddings instead (Google Gemini free tier), set `EMBEDDING_PROVIDER=gemini` and `GEMINI_API_KEY` in `backend/.env`. You do not need Ollama or `nomic-embed-text` when using Gemini.
+
 Answer generation uses Groq by default. Copy `backend/.env.example` to `backend/.env` and set `GROQ_API_KEY` before starting the backend.
+
+> Note: switching embedding providers changes the embedding space, so rebuild the FAISS index (`python scripts/build_project_index.py`) after changing `EMBEDDING_PROVIDER`.
 
 ### 5. Build the GitHub Project Knowledge Base
 

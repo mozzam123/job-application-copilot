@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 import faiss
@@ -8,6 +9,9 @@ import numpy as np
 
 OLLAMA_URL = "http://localhost:11434"
 EMBEDDING_MODEL = "nomic-embed-text"
+EMBEDDING_PROVIDER = os.getenv("EMBEDDING_PROVIDER", "ollama")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-004:embedContent"
 
 INDEX_DIR = Path("data/project_index")
 INDEX_FILE = INDEX_DIR / "projects.faiss"
@@ -21,6 +25,17 @@ class ProjectIndex:
         self.metadata = []
 
     def embed(self, text: str) -> np.ndarray:
+        if EMBEDDING_PROVIDER == "gemini":
+            embedding = self._embed_gemini(text)
+        else:
+            embedding = self._embed_ollama(text)
+
+        # Normalize so inner product behaves like cosine similarity.
+        faiss.normalize_L2(embedding.reshape(1, -1))
+
+        return embedding
+
+    def _embed_ollama(self, text: str) -> np.ndarray:
         response = httpx.post(
             f"{OLLAMA_URL}/api/embed",
             json={
@@ -29,20 +44,23 @@ class ProjectIndex:
             },
             timeout=120.0,
         )
+        response.raise_for_status()
+        data = response.json()
+        return np.array(data["embeddings"][0], dtype="float32")
 
+    def _embed_gemini(self, text: str) -> np.ndarray:
+        if not GEMINI_API_KEY:
+            raise RuntimeError("GEMINI_API_KEY environment variable is not set")
+
+        response = httpx.post(
+            f"{GEMINI_URL}?key={GEMINI_API_KEY}",
+            json={"content": {"parts": [{"text": text}]}},
+            timeout=120.0,
+        )
         response.raise_for_status()
 
         data = response.json()
-
-        embedding = np.array(
-            data["embeddings"][0],
-            dtype="float32",
-        )
-
-        # Normalize so inner product behaves like cosine similarity.
-        faiss.normalize_L2(embedding.reshape(1, -1))
-
-        return embedding
+        return np.array(data["embedding"]["values"], dtype="float32")
 
     def add_projects(self, projects: list[dict]):
         if not projects:
@@ -130,7 +148,7 @@ class ProjectIndex:
 
         except httpx.HTTPError:
 
-            print("\nOllama is not running; skipping project retrieval.\n")
+            print("\nEmbedding service is not reachable; skipping project retrieval.\n")
 
             return []
 
