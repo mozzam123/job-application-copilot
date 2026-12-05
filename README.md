@@ -2,7 +2,7 @@
 
 A local AI-powered Chrome extension that generates personalized, evidence-backed answers for job application questions based on the job description, candidate profile, and relevant GitHub projects.
 
-The current version is built specifically for **Wellfound** and runs locally using **FastAPI, Ollama, Qwen3, local embeddings, and FAISS**.
+The current version is built specifically for **Wellfound** and uses **FastAPI, Groq for answer generation, Ollama for local embeddings, and FAISS**.
 
 ## Overview
 
@@ -16,7 +16,7 @@ Writing a meaningful answer for every application requires understanding the com
 
 Job Application Copilot automates that process while keeping the final application submission completely under the user's control.
 
-The extension reads the current Wellfound job page, extracts the relevant context, retrieves GitHub projects that semantically match the job requirements, and uses a local LLM to generate a concise and personalized answer.
+The extension reads the current Wellfound job page, extracts the relevant context, retrieves GitHub projects that semantically match the job requirements, and uses an LLM (Groq by default) to generate a concise and personalized answer.
 
 ## How It Works
 
@@ -43,7 +43,7 @@ Application Question
         ↓
 Prompt Builder
         ↓
-Local Qwen3 LLM
+Groq LLM (default)
         ↓
 Personalized Answer
         ↓
@@ -95,8 +95,8 @@ GitHub projects are treated as **hands-on project experience**, not professional
 - Job description extraction
 - Requirements extraction
 - FastAPI backend
-- Local LLM generation with Ollama
-- Qwen3 support
+- Answer generation with Groq (default provider)
+- Ollama provider available for local generation (Qwen3)
 - Provider-based LLM architecture
 - Structured candidate profile
 - GitHub README ingestion
@@ -121,9 +121,8 @@ GitHub projects are treated as **hands-on project experience**, not professional
 
 ### AI
 
-- Ollama
-- Qwen3:8B
-- `nomic-embed-text`
+- Groq — answer generation (default model: `openai/gpt-oss-20b`)
+- Ollama — local embeddings (`nomic-embed-text`); local generation still supported
 - Retrieval-Augmented Generation (RAG)
 
 ### Vector Search
@@ -156,6 +155,7 @@ job-application-copilot/
 │   │   │
 │   │   ├── llm/
 │   │   │   ├── base.py
+│   │   │   ├── groq.py
 │   │   │   └── ollama.py
 │   │   │
 │   │   ├── candidate_profile.py
@@ -208,13 +208,7 @@ pip install -r requirements.txt
 
 ### 4. Install Ollama Models
 
-Install the generation model:
-
-```bash
-ollama pull qwen3:8b
-```
-
-Install the embedding model:
+Ollama is still required for local embeddings (`nomic-embed-text`, used by the project index).
 
 ```bash
 ollama pull nomic-embed-text
@@ -225,6 +219,8 @@ Verify:
 ```bash
 ollama list
 ```
+
+Answer generation uses Groq by default. Copy `backend/.env.example` to `backend/.env` and set `GROQ_API_KEY` before starting the backend.
 
 ### 5. Build the GitHub Project Knowledge Base
 
@@ -428,10 +424,8 @@ while keeping the backend and generation pipeline platform-independent.
 
 ### Configurable LLM Providers
 
-Extend the existing provider abstraction to support:
+Groq is the default generation provider and Ollama remains available for local generation. Extend the provider abstraction to support:
 
-- Ollama
-- Groq
 - OpenAI
 - Anthropic
 - Other compatible providers
